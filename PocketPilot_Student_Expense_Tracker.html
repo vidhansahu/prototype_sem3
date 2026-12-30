@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PocketPilot — Student Money Manager</title>
+<style>
+:root{--navy:#17243b;--blue:#4768e8;--bg:#f4f6fb;--muted:#758096;--line:#e7eaf1;--green:#15966b;--red:#d94f5c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--navy)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:17px max(5%,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:21px;font-weight:800;letter-spacing:-.5px}.brand span{color:var(--blue)}.pill{font-size:12px;background:#eef1ff;color:var(--blue);padding:7px 11px;border-radius:20px}
+main{max-width:1100px;margin:28px auto;padding:0 18px}.welcome{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px;gap:12px}.welcome h1{font-size:27px;margin:0 0 6px}.welcome p{margin:0;color:var(--muted);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 5px 20px #1d2b4610}
+.stat-label{color:var(--muted);font-size:13px}.stat{font-size:27px;font-weight:800;margin:9px 0 4px}.sub{font-size:12px;color:var(--muted)}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}h2{font-size:17px;margin:0 0 15px}
+label{font-size:13px;font-weight:700;display:block;margin:12px 0 6px}input,select{width:100%;border:1px solid #dfe4ee;border-radius:9px;padding:11px;font-size:14px;background:#fff;color:var(--navy)}
+button{border:0;border-radius:9px;padding:11px 15px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}button:hover{filter:brightness(.94)}.wide{width:100%;margin-top:15px}.ghost{background:#eef1ff;color:var(--blue);padding:8px 10px;font-size:12px}
+.msg{font-size:13px;color:var(--green);min-height:17px;margin-top:9px;font-weight:700}.budgetrow{display:flex;justify-content:space-between;font-size:13px;margin-top:16px}.track{height:10px;background:#edf0f6;border-radius:20px;overflow:hidden;margin:9px 0}.track span{height:100%;width:0;display:block;background:var(--green);transition:.25s}.warn{color:var(--red);font-size:12px;min-height:17px}
+.transaction{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:12px}.transaction:last-child{border:0}.tleft{display:flex;align-items:center;gap:10px}.emoji{width:36px;height:36px;border-radius:11px;background:#f1f3ff;display:grid;place-items:center;font-size:18px}.tname{font-weight:700;font-size:13px}.tmeta{font-size:11px;color:var(--muted);margin-top:3px}.amount{font-weight:800;color:var(--red);font-size:14px;white-space:nowrap}
+.category{margin:12px 0}.catline{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}.cattrack{height:7px;background:#edf0f6;border-radius:9px;overflow:hidden}.cattrack span{height:100%;display:block;background:#8296ee}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:700px){.cards,.columns{grid-template-columns:1fr}.welcome h1{font-size:23px}}
+</style></head>
+<body>
+<header><div class="brand">✦ Pocket<span>Pilot</span></div><div class="pill">STUDENT FINANCE MANAGER</div></header>
+<main>
+<div class="welcome"><div><h1>My money dashboard</h1><p>Spend wisely today. Feel confident tomorrow.</p></div><div class="pill" id="month"></div></div>
+<section class="cards">
+<div class="card"><div class="stat-label">Monthly budget</div><div class="stat" id="budgetStat">₹5,000</div><div class="sub">Your spending limit</div></div>
+<div class="card"><div class="stat-label">Total spent</div><div class="stat" id="spentStat">₹0</div><div class="sub">Expenses recorded this month</div></div>
+<div class="card"><div class="stat-label">Money remaining</div><div class="stat" id="remainingStat">₹5,000</div><div class="sub" id="remainSub">You are within your budget</div></div>
+</section>
+<section class="columns">
+<div class="card">
+<h2>＋ Add an expense</h2>
+<label for="title">Expense name</label><input id="title" maxlength="40" placeholder="e.g. Lunch, bus ticket">
+<label for="amount">Amount (₹)</label><input id="amount" type="number" min="1" max="1000000" placeholder="Enter amount">
+<label for="category">Category</label><select id="category"><option>Food</option><option>Travel</option><option>Study</option><option>Shopping</option><option>Entertainment</option><option>Other</option></select>
+<label for="date">Date</label><input id="date" type="date">
+<button class="wide" onclick="addExpense()">Add expense</button><div class="msg" id="msg"></div>
+</div>
+<div class="card">
+<h2>⚙ Set your monthly budget</h2>
+<label for="budgetInput">Budget amount (₹)</label><input id="budgetInput" type="number" min="1" max="10000000" value="5000">
+<button class="wide" onclick="setBudget()">Update budget</button><div class="msg" id="budgetMsg"></div>
+<div class="budgetrow"><b>Budget used</b><b id="percent">0%</b></div><div class="track"><span id="budgetBar"></span></div><div class="warn" id="warning"></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+<h2>📊 Spending by category</h2><div id="categories"><div class="sub">Add an expense to see your spending breakdown.</div></div>
+</div>
+</section>
+<section class="card" style="margin-top:16px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">Recent transactions</h2><button class="ghost" onclick="clearAll()">Clear demo data</button></div>
+<div id="history"><p class="sub">No expenses added yet.</p></div>
+</section>
+</main>
+<footer>PocketPilot • A student budgeting prototype<br>Demo data is stored locally in this browser. Amounts are illustrative.</footer>
+<script>
+const KEY='pocketpilot_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'null')||{budget:5000,expenses:[]};
+const icons={Food:'🍔',Travel:'🚌',Study:'📚',Shopping:'🛍️',Entertainment:'🎮',Other:'📌'};
+const money=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function addExpense(){
+ const title=document.getElementById('title').value.trim(),amount=Number(document.getElementById('amount').value),date=document.getElementById('date').value,category=document.getElementById('category').value,msg=document.getElementById('msg');
+ if(!title){msg.textContent='Please enter an expense name.';return}
+ if(!Number.isFinite(amount)||amount<=0||amount>1000000){msg.textContent='Enter an amount between ₹1 and ₹10,00,000.';return}
+ if(!date){msg.textContent='Please select a date.';return}
+ data.expenses.unshift({id:Date.now(),title,amount,category,date});document.getElementById('title').value='';document.getElementById('amount').value='';msg.textContent='Expense added successfully.';persist();
+}
+function setBudget(){let n=Number(document.getElementById('budgetInput').value);if(!Number.isFinite(n)||n<=0||n>10000000){document.getElementById('budgetMsg').textContent='Enter a valid budget.';return}data.budget=n;document.getElementById('budgetMsg').textContent='Budget updated!';persist()}
+function render(){
+ const spent=data.expenses.reduce((s,e)=>s+e.amount,0),left=data.budget-spent,used=spent/data.budget*100;
+ document.getElementById('month').textContent=new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+ document.getElementById('budgetStat').textContent=money(data.budget);document.getElementById('spentStat').textContent=money(spent);document.getElementById('remainingStat').textContent=money(left);
+ document.getElementById('remainSub').textContent=left<0?'You have exceeded your budget':'You are within your budget';
+ document.getElementById('percent').textContent=used.toFixed(1)+'%';document.getElementById('budgetBar').style.width=Math.min(100,Math.max(0,used))+'%';
+ document.getElementById('budgetBar').style.background=used>100?'#d94f5c':used>=80?'#e7a43a':'#15966b';
+ document.getElementById('warning').textContent=used>100?'⚠ Budget exceeded by '+money(-left):used>=80?'⚠ You have used more than 80% of your budget.':'';
+ const groups={};data.expenses.forEach(e=>groups[e.category]=(groups[e.category]||0)+e.amount);
+ const total=Object.values(groups).reduce((a,b)=>a+b,0);
+ document.getElementById('categories').innerHTML=total?Object.entries(groups).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="category"><div class="catline"><span>${icons[c]} ${c}</span><b>${money(v)} · ${(v/total*100).toFixed(0)}%</b></div><div class="cattrack"><span style="width:${v/total*100}%"></span></div></div>`).join(''):'<div class="sub">Add an expense to see your spending breakdown.</div>';
+ document.getElementById('history').innerHTML=data.expenses.length?data.expenses.slice(0,12).map(e=>`<div class="transaction"><div class="tleft"><div class="emoji">${icons[e.category]}</div><div><div class="tname">${safe(e.title)}</div><div class="tmeta">${e.category} · ${e.date}</div></div></div><div style="display:flex;align-items:center;gap:10px"><span class="amount">-${money(e.amount)}</span><button class="ghost" onclick="removeExpense(${e.id})">Delete</button></div></div>`).join(''):'<p class="sub">No expenses added yet.</p>';
+}
+function safe(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function removeExpense(id){data.expenses=data.expenses.filter(e=>e.id!==id);persist()}
+function clearAll(){if(confirm('Delete all expenses and reset the budget?')){data={budget:5000,expenses:[]};persist();document.getElementById('budgetInput').value=5000}}
+document.getElementById('date').value=new Date().toISOString().slice(0,10);render();
+</script></body></html>
